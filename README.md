@@ -4,9 +4,11 @@ A simple to-do app I made for the FocusLab-Tech intern take-home exam. Laravel o
 
 ![screenshot](docs/screenshot.png)
 
-I'd never touched PHP or Laravel before this, so I watched a Laravel crash course first and then built this one piece at a time. Coming from Flask and SQLAlchemy, a lot of it clicked once I saw the parallels (migrations are basically Alembic, Eloquent is basically SQLAlchemy models). Took some effort, but I'm happy with how it turned out.
+Before starting I watched a Laravel crash course to get up to speed, then built this one piece at a time. Coming from Flask and SQLAlchemy, a lot of it clicked once I saw the parallels (migrations are basically Alembic, Eloquent is basically SQLAlchemy models). Took some effort, but I'm happy with how it turned out.
 
 Ticking a task off doesn't hide it. It drops down to a "Completed" section and gets crossed out, kind of like Google Keep.
+
+Once the basics worked I kept going a bit: priorities, due dates (overdue ones turn red), search, undo after deleting, a dark mode, and two shortcuts (`n` for a new task, `/` to search).
 
 ## Running it
 

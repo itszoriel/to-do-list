@@ -44,7 +44,7 @@ export default function TaskItem({ task, onToggle, onUpdate, onDelete }) {
     const titleId = `task-${task.id}-title`;
 
     return (
-        <li className="group flex min-h-14 items-center gap-3 py-2">
+        <li className="row-in group flex min-h-14 items-center gap-3 py-2">
             <span className="relative flex size-5 shrink-0">
                 <input
                     type="checkbox"
@@ -92,13 +92,21 @@ export default function TaskItem({ task, onToggle, onUpdate, onDelete }) {
                             label={`Priority for "${task.title}"`}
                             onChange={(priority) => onUpdate(task, { priority })}
                         />
-                        <DueDate
-                            value={task.due_date}
-                            isDone={task.is_done}
-                            label={`Due date for "${task.title}"`}
-                            onChange={(due_date) => onUpdate(task, { due_date })}
-                            className={task.due_date ? '' : 'sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100'}
-                        />
+                        {/* A done task only shows its due date if it had one. */}
+                        {(!task.is_done || task.due_date) && (
+                            <DueDate
+                                value={task.due_date}
+                                isDone={task.is_done}
+                                label={`Due date for "${task.title}"`}
+                                onChange={(due_date) => onUpdate(task, { due_date })}
+                                className={task.due_date ? '' : 'sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100'}
+                            />
+                        )}
+                        {task.is_done && task.completed_at && (
+                            <time dateTime={task.completed_at} className="text-xs text-ink-muted">
+                                Done {timeAgo(task.completed_at)}
+                            </time>
+                        )}
                     </div>
                 </div>
             )}
@@ -143,4 +151,20 @@ function ActionButton({ tone, ref, ...props }) {
             {...props}
         />
     );
+}
+
+const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+
+/** "just now", "5 minutes ago", "2 hours ago", "yesterday", "3 days ago". */
+function timeAgo(isoDate) {
+    const seconds = Math.round((new Date(isoDate) - Date.now()) / 1000);
+    if (seconds > -60) return 'just now';
+
+    const minutes = Math.round(seconds / 60);
+    if (minutes > -60) return relative.format(minutes, 'minute');
+
+    const hours = Math.round(minutes / 60);
+    if (hours > -24) return relative.format(hours, 'hour');
+
+    return relative.format(Math.round(hours / 24), 'day');
 }

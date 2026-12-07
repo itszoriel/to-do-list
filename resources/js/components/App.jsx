@@ -206,6 +206,12 @@ function EmptyState({ status, search }) {
 
     return (
         <div role="status" className="mt-10 border-t border-line pt-10 text-center">
+            <svg viewBox="0 0 48 48" aria-hidden="true" className="mx-auto mb-4 size-12 text-ink-muted/60">
+                <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="9" y="6" width="30" height="36" rx="3" />
+                    <path d="M16 17l3 3 5-6M28 17h5M16 27h17M16 34h11" />
+                </g>
+            </svg>
             <p className="font-medium">{title}</p>
             <p className="mt-1 text-sm text-ink-muted">{hint}</p>
         </div>

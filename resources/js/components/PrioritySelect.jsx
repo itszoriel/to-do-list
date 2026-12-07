@@ -21,7 +21,7 @@ export default function PrioritySelect({ value, onChange, muted = false, label =
                 aria-label={label}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className={`cursor-pointer appearance-none rounded bg-transparent py-0.5 pl-3 pr-1 text-xs font-medium hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-accent ${
+                className={`cursor-pointer appearance-none rounded bg-transparent [field-sizing:content] py-0.5 pl-3 pr-1 text-xs font-medium hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-accent ${
                     muted ? 'text-ink-muted' : STYLES[value]
                 }`}
             >

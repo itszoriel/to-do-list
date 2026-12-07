@@ -41,8 +41,21 @@
     animation: toast-in 180ms ease-out;
 }
 
+/* A task fades in when it is added or moves between Active and Completed. */
+@keyframes row-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.row-in {
+    animation: row-in 220ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .toast-in {
+    .toast-in,
+    .row-in {
         animation: none;
     }
 }
