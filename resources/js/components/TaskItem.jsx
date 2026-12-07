@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import DueDate from './DueDate';
 import PrioritySelect from './PrioritySelect';
 
 export default function TaskItem({ task, onToggle, onUpdate, onDelete }) {
@@ -90,6 +91,13 @@ export default function TaskItem({ task, onToggle, onUpdate, onDelete }) {
                             muted={task.is_done}
                             label={`Priority for "${task.title}"`}
                             onChange={(priority) => onUpdate(task, { priority })}
+                        />
+                        <DueDate
+                            value={task.due_date}
+                            isDone={task.is_done}
+                            label={`Due date for "${task.title}"`}
+                            onChange={(due_date) => onUpdate(task, { due_date })}
+                            className={task.due_date ? '' : 'sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100'}
                         />
                     </div>
                 </div>

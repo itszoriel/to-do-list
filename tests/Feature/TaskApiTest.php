@@ -58,6 +58,26 @@ class TaskApiTest extends TestCase
             ->assertJsonPath('data.priority', 'high');
     }
 
+    public function test_it_sets_and_clears_a_due_date(): void
+    {
+        $response = $this->postJson('/api/tasks', ['title' => 'Submit exam', 'due_date' => '2026-12-08']);
+
+        $response->assertCreated()->assertJsonPath('data.due_date', '2026-12-08');
+
+        $id = $response->json('data.id');
+
+        $this->patchJson("/api/tasks/{$id}", ['due_date' => null])
+            ->assertOk()
+            ->assertJsonPath('data.due_date', null);
+    }
+
+    public function test_an_invalid_due_date_is_rejected(): void
+    {
+        $this->postJson('/api/tasks', ['title' => 'Task', 'due_date' => 'next tuesday-ish'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('due_date');
+    }
+
     public function test_it_creates_a_task(): void
     {
         $response = $this->postJson('/api/tasks', ['title' => 'Write tests']);

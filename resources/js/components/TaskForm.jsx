@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import DueDate from './DueDate';
 import PrioritySelect from './PrioritySelect';
 
 export default function TaskForm({ onAdd }) {
     const [title, setTitle] = useState('');
     const [priority, setPriority] = useState('medium');
+    const [dueDate, setDueDate] = useState(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
 
@@ -16,9 +18,10 @@ export default function TaskForm({ onAdd }) {
         setSaving(true);
         setError(null);
         try {
-            await onAdd({ title: title.trim(), priority });
+            await onAdd({ title: title.trim(), priority, due_date: dueDate });
             setTitle('');
             setPriority('medium');
+            setDueDate(null);
         } catch (err) {
             // Show the first validation message from Laravel, e.g. "The title field must not be greater than 255 characters."
             setError(err.errors?.title?.[0] ?? err.message);
@@ -45,6 +48,7 @@ export default function TaskForm({ onAdd }) {
                     aria-describedby={error ? 'new-task-error' : undefined}
                     className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-none placeholder:text-ink-muted/70"
                 />
+                <DueDate value={dueDate} onChange={setDueDate} label="Due date for the new task" emptyText="No date" />
                 <PrioritySelect value={priority} onChange={setPriority} label="Priority for the new task" />
                 <button
                     type="submit"
