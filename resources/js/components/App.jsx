@@ -44,6 +44,25 @@ export default function App() {
         refresh();
     }, [refresh]);
 
+    // Keyboard shortcuts: "n" jumps to the new-task box, "/" jumps to search.
+    // Ignored while typing in a field, so you can still type those letters in a task.
+    useEffect(() => {
+        function handleKeyDown(event) {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+
+            const target = { n: 'new-task', '/': 'search' }[event.key];
+            if (target) {
+                event.preventDefault();
+                document.getElementById(target)?.focus();
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, []);
+
     async function addTask(fields) {
         await api.createTask(fields); // errors bubble up to TaskForm, which shows them under the input
         await refresh();
@@ -157,6 +176,10 @@ export default function App() {
                     )}
                 </>
             )}
+            <p className="mt-16 hidden text-xs text-ink-muted sm:block">
+                Press <Key>n</Key> to add a task and <Key>/</Key> to search. Esc cancels an edit.
+            </p>
+
             <Toast toast={toast} onDismiss={dismissToast} />
         </main>
     );
@@ -187,4 +210,8 @@ function EmptyState({ status, search }) {
             <p className="mt-1 text-sm text-ink-muted">{hint}</p>
         </div>
     );
+}
+
+function Key({ children }) {
+    return <kbd className="rounded border border-line px-1 py-px font-sans text-ink">{children}</kbd>;
 }
