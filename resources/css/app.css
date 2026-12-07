@@ -17,6 +17,18 @@
     --color-ochre: #8a5a0b;
 }
 
+/* Dark mode: same token names, darker values. The .dark class is set on <html> (see app.blade.php). */
+.dark {
+    color-scheme: dark; /* native date picker and dropdowns turn dark too */
+    --color-paper: #171614;
+    --color-ink: #ebe7df;
+    --color-ink-muted: #a29e95;
+    --color-line: #2d2b28;
+    --color-accent: #7cbca5;
+    --color-danger: #ec8a77;
+    --color-ochre: #d9a650;
+}
+
 /* Toast slides up a little when it appears. */
 @keyframes toast-in {
     from {

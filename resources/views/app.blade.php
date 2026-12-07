@@ -6,6 +6,15 @@
 
         <title>{{ config('app.name') }}</title>
 
+        {{-- Pick the theme before the page paints, so dark mode does not flash white first. --}}
+        <script>
+            {
+                const theme = localStorage.getItem('theme')
+                    ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.classList.toggle('dark', theme === 'dark');
+            }
+        </script>
+
         @fonts
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.jsx'])

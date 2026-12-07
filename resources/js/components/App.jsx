@@ -5,6 +5,7 @@ import FilterTabs from './FilterTabs';
 import SearchBox from './SearchBox';
 import TaskForm from './TaskForm';
 import TaskList from './TaskList';
+import ThemeToggle from './ThemeToggle';
 import Toast from './Toast';
 
 const today = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
@@ -113,7 +114,10 @@ export default function App() {
     return (
         <main className="mx-auto max-w-xl px-5 py-12 sm:py-20">
             <header>
-                <p className="text-sm text-ink-muted">{today}</p>
+                <div className="flex items-center justify-between">
+                    <p className="text-sm text-ink-muted">{today}</p>
+                    <ThemeToggle />
+                </div>
                 <h1 className="mt-1 text-3xl font-semibold tracking-tight">Tasks</h1>
                 <p className="mt-2 text-sm text-ink-muted" aria-live="polite">
                     {counts.active} active · {counts.completed} completed
