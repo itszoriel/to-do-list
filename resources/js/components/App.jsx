@@ -33,8 +33,8 @@ export default function App() {
         refresh();
     }, [refresh]);
 
-    async function addTask(title) {
-        await api.createTask({ title }); // errors bubble up to TaskForm, which shows them under the input
+    async function addTask(fields) {
+        await api.createTask(fields); // errors bubble up to TaskForm, which shows them under the input
         await refresh();
     }
 
@@ -49,9 +49,10 @@ export default function App() {
         await refresh(); // also rolls back the checkbox if the request failed
     }
 
-    async function renameTask(task, title) {
+    // Used for title and priority changes: only the changed fields are sent (PATCH).
+    async function editTask(task, fields) {
         try {
-            await api.updateTask(task.id, { title });
+            await api.updateTask(task.id, fields);
         } catch (err) {
             setError(err.message);
         }
@@ -67,7 +68,7 @@ export default function App() {
         await refresh();
     }
 
-    const handlers = { onToggle: toggleTask, onRename: renameTask, onDelete: removeTask };
+    const handlers = { onToggle: toggleTask, onUpdate: editTask, onDelete: removeTask };
     const active = tasks.filter((t) => !t.is_done);
     const completed = tasks.filter((t) => t.is_done);
 

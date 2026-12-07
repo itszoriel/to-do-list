@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import PrioritySelect from './PrioritySelect';
 
 export default function TaskForm({ onAdd }) {
     const [title, setTitle] = useState('');
+    const [priority, setPriority] = useState('medium');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
 
@@ -14,8 +16,9 @@ export default function TaskForm({ onAdd }) {
         setSaving(true);
         setError(null);
         try {
-            await onAdd(title.trim());
+            await onAdd({ title: title.trim(), priority });
             setTitle('');
+            setPriority('medium');
         } catch (err) {
             // Show the first validation message from Laravel, e.g. "The title field must not be greater than 255 characters."
             setError(err.errors?.title?.[0] ?? err.message);
@@ -42,6 +45,7 @@ export default function TaskForm({ onAdd }) {
                     aria-describedby={error ? 'new-task-error' : undefined}
                     className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-none placeholder:text-ink-muted/70"
                 />
+                <PrioritySelect value={priority} onChange={setPriority} label="Priority for the new task" />
                 <button
                     type="submit"
                     disabled={saving || !title.trim()}

@@ -20,7 +20,7 @@ class TaskFactory extends Factory
         return [
             'title' => rtrim(fake()->sentence(4), '.'),
             'is_done' => false,
-            'priority' => fake()->randomElement(Task::PRIORITIES),
+            'priority' => 'medium',
             'due_date' => null,
         ];
     }

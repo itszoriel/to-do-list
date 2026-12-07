@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import PrioritySelect from './PrioritySelect';
 
-export default function TaskItem({ task, onToggle, onRename, onDelete }) {
+export default function TaskItem({ task, onToggle, onUpdate, onDelete }) {
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(task.title);
     const [confirming, setConfirming] = useState(false);
@@ -25,7 +26,7 @@ export default function TaskItem({ task, onToggle, onRename, onDelete }) {
         setEditing(false);
         const title = draft.trim();
         if (title && title !== task.title) {
-            onRename(task, title);
+            onUpdate(task, { title });
         }
     }
 
@@ -72,16 +73,26 @@ export default function TaskItem({ task, onToggle, onRename, onDelete }) {
                     className="min-w-0 flex-1 border-b border-ink bg-transparent py-1 outline-none"
                 />
             ) : (
-                <span
-                    id={titleId}
-                    onClick={startEditing}
-                    title="Click to edit"
-                    className={`min-w-0 flex-1 cursor-text break-words py-1 transition-colors ${
-                        task.is_done ? 'text-ink-muted line-through decoration-ink-muted/70' : ''
-                    }`}
-                >
-                    {task.title}
-                </span>
+                <div className="min-w-0 flex-1 py-1">
+                    <span
+                        id={titleId}
+                        onClick={startEditing}
+                        title="Click to edit"
+                        className={`block cursor-text break-words transition-colors ${
+                            task.is_done ? 'text-ink-muted line-through decoration-ink-muted/70' : ''
+                        }`}
+                    >
+                        {task.title}
+                    </span>
+                    <div className="-ml-0.5 mt-0.5 flex items-center gap-2">
+                        <PrioritySelect
+                            value={task.priority}
+                            muted={task.is_done}
+                            label={`Priority for "${task.title}"`}
+                            onChange={(priority) => onUpdate(task, { priority })}
+                        />
+                    </div>
+                </div>
             )}
 
             {!editing && (

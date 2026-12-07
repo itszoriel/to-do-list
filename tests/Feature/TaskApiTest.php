@@ -28,6 +28,36 @@ class TaskApiTest extends TestCase
         );
     }
 
+    public function test_active_tasks_are_sorted_high_priority_first(): void
+    {
+        $low = Task::factory()->create(['priority' => 'low']);
+        $high = Task::factory()->create(['priority' => 'high', 'created_at' => now()->subDay()]);
+        $medium = Task::factory()->create(['priority' => 'medium']);
+
+        $response = $this->getJson('/api/tasks?status=active');
+
+        $this->assertSame(
+            [$high->id, $medium->id, $low->id],
+            array_column($response->json('data'), 'id'),
+        );
+    }
+
+    public function test_it_creates_a_task_with_a_priority(): void
+    {
+        $this->postJson('/api/tasks', ['title' => 'Pay rent', 'priority' => 'high'])
+            ->assertCreated()
+            ->assertJsonPath('data.priority', 'high');
+    }
+
+    public function test_it_changes_the_priority(): void
+    {
+        $task = Task::factory()->create(['priority' => 'low']);
+
+        $this->patchJson("/api/tasks/{$task->id}", ['priority' => 'high'])
+            ->assertOk()
+            ->assertJsonPath('data.priority', 'high');
+    }
+
     public function test_it_creates_a_task(): void
     {
         $response = $this->postJson('/api/tasks', ['title' => 'Write tests']);

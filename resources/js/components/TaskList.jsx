@@ -1,6 +1,6 @@
 import TaskItem from './TaskItem';
 
-export default function TaskList({ title, tasks, onToggle, onRename, onDelete }) {
+export default function TaskList({ title, tasks, onToggle, onUpdate, onDelete }) {
     const headingId = title ? `${title.toLowerCase()}-heading` : undefined;
 
     return (
@@ -12,7 +12,7 @@ export default function TaskList({ title, tasks, onToggle, onRename, onDelete })
             )}
             <ul className="divide-y divide-line border-y border-line">
                 {tasks.map((task) => (
-                    <TaskItem key={task.id} task={task} onToggle={onToggle} onRename={onRename} onDelete={onDelete} />
+                    <TaskItem key={task.id} task={task} onToggle={onToggle} onUpdate={onUpdate} onDelete={onDelete} />
                 ))}
             </ul>
         </section>

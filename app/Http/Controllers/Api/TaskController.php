@@ -16,7 +16,7 @@ class TaskController extends Controller
     /**
      * GET /api/tasks?status=all|active|completed&search=text
      *
-     * Active tasks first, then completed ones; newest first inside each group.
+     * Active tasks first (high priority on top), then completed ones; newest first inside each group.
      * meta holds the counts for all tasks, so the UI can show them on every tab.
      */
     public function index(Request $request): AnonymousResourceCollection
@@ -31,6 +31,8 @@ class TaskController extends Controller
             ->when(($filters['status'] ?? 'all') === 'completed', fn ($query) => $query->where('is_done', true))
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
             ->orderBy('is_done')
+            // Inside the active group: high, then medium, then low. Completed tasks are not ranked.
+            ->orderByRaw("CASE WHEN is_done = 1 THEN 0 WHEN priority = 'high' THEN 0 WHEN priority = 'medium' THEN 1 ELSE 2 END")
             ->latest()
             ->orderByDesc('id')
             ->get();
