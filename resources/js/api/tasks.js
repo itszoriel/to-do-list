@@ -31,8 +31,11 @@ async function request(url, options = {}) {
 }
 
 /** @returns {Promise<{ data: object[], meta: { active: number, completed: number } }>} */
-export function listTasks({ status = 'all' } = {}) {
+export function listTasks({ status = 'all', search = '' } = {}) {
     const params = new URLSearchParams({ status });
+    if (search) {
+        params.set('search', search);
+    }
 
     return request(`${BASE_URL}?${params}`);
 }
@@ -57,4 +60,8 @@ export async function updateTask(id, fields) {
 
 export function deleteTask(id) {
     return request(`${BASE_URL}/${id}`, { method: 'DELETE' });
+}
+
+export function clearCompleted() {
+    return request(`${BASE_URL}/completed`, { method: 'DELETE' });
 }

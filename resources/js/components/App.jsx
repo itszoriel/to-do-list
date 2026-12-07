@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api/tasks';
+import ClearCompleted from './ClearCompleted';
 import FilterTabs from './FilterTabs';
+import SearchBox from './SearchBox';
 import TaskForm from './TaskForm';
 import TaskList from './TaskList';
 
@@ -10,6 +12,7 @@ export default function App() {
     const [tasks, setTasks] = useState([]);
     const [counts, setCounts] = useState({ active: 0, completed: 0 });
     const [status, setStatus] = useState('all');
+    const [search, setSearch] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -17,7 +20,7 @@ export default function App() {
     // so sorting, filtering and counts always match the database.
     const refresh = useCallback(async () => {
         try {
-            const { data, meta } = await api.listTasks({ status });
+            const { data, meta } = await api.listTasks({ status, search });
             setTasks(data);
             setCounts(meta);
             setError(null);
@@ -26,10 +29,11 @@ export default function App() {
         } finally {
             setLoading(false);
         }
-    }, [status]);
+    }, [status, search]);
 
+    // Runs on first load and whenever the filter or search changes.
+    // The skeleton only shows on the very first load, so typing in search does not flicker.
     useEffect(() => {
-        setLoading(true);
         refresh();
     }, [refresh]);
 
@@ -68,6 +72,15 @@ export default function App() {
         await refresh();
     }
 
+    async function clearCompleted() {
+        try {
+            await api.clearCompleted();
+        } catch (err) {
+            setError(err.message);
+        }
+        await refresh();
+    }
+
     const handlers = { onToggle: toggleTask, onUpdate: editTask, onDelete: removeTask };
     const active = tasks.filter((t) => !t.is_done);
     const completed = tasks.filter((t) => t.is_done);
@@ -84,7 +97,10 @@ export default function App() {
 
             <TaskForm onAdd={addTask} />
 
-            <FilterTabs value={status} onChange={setStatus} />
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+                <FilterTabs value={status} onChange={setStatus} />
+                <SearchBox onSearch={setSearch} />
+            </div>
 
             {error && (
                 <div role="alert" className="mt-6 flex items-start justify-between gap-4 border-l-2 border-danger pl-3 text-sm">
@@ -98,12 +114,17 @@ export default function App() {
             {loading ? (
                 <LoadingRows />
             ) : tasks.length === 0 ? (
-                <EmptyState status={status} />
+                <EmptyState status={status} search={search} />
             ) : (
                 <>
                     {active.length > 0 && <TaskList tasks={active} {...handlers} />}
                     {completed.length > 0 && (
-                        <TaskList title={status === 'all' ? 'Completed' : null} tasks={completed} {...handlers} />
+                        <TaskList
+                            title={status === 'all' ? 'Completed' : null}
+                            tasks={completed}
+                            action={<ClearCompleted count={counts.completed} onClear={clearCompleted} />}
+                            {...handlers}
+                        />
                     )}
                 </>
             )}
@@ -127,8 +148,8 @@ const emptyText = {
     completed: ['Nothing completed yet.', 'Tick a task to see it here.'],
 };
 
-function EmptyState({ status }) {
-    const [title, hint] = emptyText[status];
+function EmptyState({ status, search }) {
+    const [title, hint] = search ? [`Nothing matches "${search}".`, 'Try a shorter word.'] : emptyText[status];
 
     return (
         <div role="status" className="mt-10 border-t border-line pt-10 text-center">

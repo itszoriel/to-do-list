@@ -7,7 +7,7 @@ const FILTERS = [
 // Each filter asks the API for ?status=..., so filtering happens in MySQL, not in the browser.
 export default function FilterTabs({ value, onChange }) {
     return (
-        <div role="group" aria-label="Show tasks" className="mt-8 flex gap-5 text-sm">
+        <div role="group" aria-label="Show tasks" className="flex gap-5 text-sm">
             {FILTERS.map((filter) => {
                 const selected = filter.value === value;
 
