@@ -5,6 +5,7 @@ import FilterTabs from './FilterTabs';
 import SearchBox from './SearchBox';
 import TaskForm from './TaskForm';
 import TaskList from './TaskList';
+import Toast from './Toast';
 
 const today = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 
@@ -14,7 +15,12 @@ export default function App() {
     const [status, setStatus] = useState('all');
     const [search, setSearch] = useState('');
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState(null); // only for loading the list; other errors use a toast
+    const [toast, setToast] = useState(null);
+
+    const showToast = (fields) => setToast({ id: Date.now(), tone: 'info', ...fields });
+    const showError = (err) => showToast({ message: err.message, tone: 'error' });
+    const dismissToast = useCallback(() => setToast(null), []);
 
     // The server is the source of truth: after every change we ask it for the list again,
     // so sorting, filtering and counts always match the database.
@@ -48,7 +54,7 @@ export default function App() {
         try {
             await api.updateTask(task.id, { is_done: !task.is_done });
         } catch (err) {
-            setError(err.message);
+            showError(err);
         }
         await refresh(); // also rolls back the checkbox if the request failed
     }
@@ -58,7 +64,7 @@ export default function App() {
         try {
             await api.updateTask(task.id, fields);
         } catch (err) {
-            setError(err.message);
+            showError(err);
         }
         await refresh();
     }
@@ -66,17 +72,36 @@ export default function App() {
     async function removeTask(task) {
         try {
             await api.deleteTask(task.id);
+            showToast({ message: 'Task deleted', actionLabel: 'Undo', onAction: () => restoreTask(task) });
         } catch (err) {
-            setError(err.message);
+            showError(err);
+        }
+        await refresh();
+    }
+
+    // Undo = create the same task again through the API (it gets a new id).
+    async function restoreTask(task) {
+        try {
+            await api.createTask({
+                title: task.title,
+                priority: task.priority,
+                due_date: task.due_date,
+                is_done: task.is_done,
+            });
+            showToast({ message: 'Task restored' });
+        } catch (err) {
+            showError(err);
         }
         await refresh();
     }
 
     async function clearCompleted() {
+        const cleared = counts.completed;
         try {
             await api.clearCompleted();
+            showToast({ message: `Cleared ${cleared} completed ${cleared === 1 ? 'task' : 'tasks'}` });
         } catch (err) {
-            setError(err.message);
+            showError(err);
         }
         await refresh();
     }
@@ -128,6 +153,7 @@ export default function App() {
                     )}
                 </>
             )}
+            <Toast toast={toast} onDismiss={dismissToast} />
         </main>
     );
 }

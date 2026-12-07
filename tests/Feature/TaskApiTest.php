@@ -78,6 +78,15 @@ class TaskApiTest extends TestCase
             ->assertJsonValidationErrors('due_date');
     }
 
+    public function test_a_task_can_be_recreated_as_done_for_undo(): void
+    {
+        $this->postJson('/api/tasks', ['title' => 'Deleted by mistake', 'is_done' => true])
+            ->assertCreated()
+            ->assertJsonPath('data.is_done', true);
+
+        $this->assertNotNull(Task::first()->completed_at);
+    }
+
     public function test_it_creates_a_task(): void
     {
         $response = $this->postJson('/api/tasks', ['title' => 'Write tests']);
